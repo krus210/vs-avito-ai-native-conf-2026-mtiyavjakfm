@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Опыт внедрения агентской разработки в&nbsp;Avito · визуальный конспект</title>
+<meta name="theme-color" content="#f5f0e8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style data-reading-theme="v1">
+/* Книжная тема дайджестов v1. Описание и примеры: reading-theme.md. Вставляет apply-reading-theme.py. */
+:root{
+  --bg:#f5f0e8; --card:#fffdf9; --ink:#2b2826; --muted:#6b655f; --faint:#9a938b;
+  --line:#e8dfd2; --accent:#b0603d; --accent-soft:#f7e4d7; --sage:#4d6a50; --sage-soft:#e3ede2;
+  --lav-soft:#ebe7f5; --sky-soft:#e2ecf3; --code:#f1eae0;
+  --r:22px; --gap:12px;
+  --sans:"Golos Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.62 var(--sans);overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+img{max-width:100%;height:auto}
+b,strong{font-weight:600}
+h1,h2,h3,h4{font-family:var(--sans);color:var(--ink);margin:0;letter-spacing:-.01em}
+h1{font-size:44px;line-height:1.1;font-weight:700;margin:6px 0 16px}
+h2{font-size:30px;line-height:1.15;font-weight:700}
+h3{font-size:24px;line-height:1.25;font-weight:700}
+h3 a{color:inherit}
+h4{font-size:18px;line-height:1.3;font-weight:600}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:0 0 7px}
+li::marker{color:var(--accent)}
+code,.k{font-family:var(--mono);font-size:.86em;background:var(--code);color:#5b4636;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+pre{background:var(--code);border-radius:12px;padding:12px 14px;overflow:auto;font-size:14px}
+pre code{background:none;padding:0}
+.accent,.em{color:var(--accent)}
+.hidden{display:none!important}
+[hidden]{display:none!important}
+#progress,.dot,.lk,.shot .zoom:not(button),.rv-hide{display:none!important}
+.rv{opacity:1!important;transform:none!important}
+
+/* Layout */
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+main{display:block}
+section{margin:0 auto}
+footer{text-align:center;color:var(--faint);font-size:14px;padding:48px 20px 64px}
+
+/* Navigation: one line, scrolls sideways on phones */
+nav{position:sticky;top:0;z-index:40;background:rgba(245,240,232,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:780px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{white-space:nowrap;color:var(--muted);font-size:15px;padding:6px 12px;border-radius:999px}
+.nav-links a:hover{text-decoration:none;color:var(--ink)}
+.nav-links a.active{background:var(--accent-soft);color:var(--accent)}
+.nav-links small{color:var(--faint);margin-left:3px}
+
+/* Hero */
+.hero{padding-top:44px;padding-bottom:8px}
+header.hero:not(.wrap){max-width:none;padding-left:0;padding-right:0}
+.eyebrow{display:inline-block;color:var(--accent);font-size:14px;font-weight:600;letter-spacing:.02em;margin:0 0 4px}
+.sub,.hero>.lead,.hero .wrap>.lead{font-size:19px;line-height:1.55;color:var(--muted);margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{background:var(--card);border-radius:999px;padding:6px 14px;font-size:14.5px;color:var(--muted)}
+.chip b{color:var(--ink)}
+
+/* Blocks: white rounded panels on pastel background */
+.talk,.box,.review-box,.watch-item,.meta,.funnel,.trick,.item,.card,.radar-wrap,.filtered{background:var(--card);border-radius:var(--r);padding:28px 32px;margin:0 0 var(--gap)}
+.talk .lab,.box h2{font-size:15px;font-weight:600;color:var(--accent);margin:0 0 8px;letter-spacing:0}
+.talk p:last-child,.box>*:last-child{margin-bottom:0}
+
+/* Section heads */
+.shead{display:flex;align-items:center;gap:12px;margin:56px 0 18px}
+.shead .num{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:16px}
+.shead .count{color:var(--faint);font-size:16px;font-weight:600}
+section>.lead,.wrap>.lead,.topic-intro .lead{color:var(--muted);font-size:17px;margin:-6px 0 18px}
+.topic-intro{margin:0}
+.grid,.tricks,.items,.watch{display:block}
+
+/* Card anatomy */
+.trick-head,.item-head,.card-top{display:block;margin:0 0 6px}
+.tnum{display:block;color:var(--faint);font-size:14px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+.card-top{color:var(--faint);font-size:14px}
+.card-top span{margin-right:8px}
+.who,.byline,.card .meta,.date,.srcline{color:var(--muted);font-size:14.5px}
+.who,.byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:8px 0 18px}
+.byline span{color:var(--faint)}
+.au{font-weight:600}
+.src-tag,.rt,.lbl{color:var(--faint)}
+.cat,.tag{display:inline-block;background:var(--lav-soft);color:#5a5470;border-radius:999px;padding:1px 10px;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.card .meta{background:none;padding:0;border-radius:0;margin:8px 0 6px}
+.orig{color:var(--faint);font-size:14.5px;font-style:italic;margin-bottom:12px}
+.lead-in,.gist,.copy p,.about p{font-size:17.5px}
+.problem{font-weight:400}
+.lab,.try-lab,.point-label,.flow-label,.apply-panel h4,.why b,.risk b,.gap b{display:block;font-size:15px;font-weight:600;color:var(--accent);margin:0 0 6px;letter-spacing:0;text-transform:none}
+.why b,.risk b,.gap b{display:inline;margin:0}
+.about,.key{margin:0 0 16px}
+.try,.apply-panel{background:var(--accent-soft);border-radius:16px;padding:16px 20px;margin:18px 0}
+.try ul,.apply-panel ol{margin-bottom:0}
+.measure{color:var(--muted)}
+.key-point{display:block;background:var(--sage-soft);border-radius:16px;padding:16px 20px;margin:18px 0}
+.key-point .point-label{color:var(--sage)}
+.key-point strong{display:block;font-size:18px;line-height:1.4;margin:0 0 6px}
+.key-point p{margin:0;color:var(--ink)}
+.flow-block{margin:18px 0}
+.flow-label span{color:var(--faint);font-weight:400}
+.mini-flow{list-style:none;padding:0;counter-reset:none}
+.mini-flow li{display:flex;gap:12px;align-items:baseline}
+.flow-index{color:var(--accent);font-weight:700;font-size:14px;min-width:22px}
+.apply-caption{color:var(--muted)}
+.why,.risk,.gap{margin:14px 0}
+.risk,.gap{color:var(--muted)}
+.srcline{margin-top:10px}
+details{margin:16px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15.5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";}
+details[open] summary::before{content:"− ";}
+details[open] summary{margin-bottom:10px}
+summary span{display:none}
+dl{margin:0}
+dt{font-weight:600;color:var(--accent);font-size:15px;margin-top:10px}
+dd{margin:2px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15.5px}
+.links a{font-weight:600}
+.links svg,.src svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-1px;margin-right:4px}
+
+/* Figures */
+figure{margin:20px 0;max-width:100%}
+.shot{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;margin-inline:auto}
+.shot img{display:block;width:auto;max-width:100%;height:auto;margin-inline:auto}
+.shot .badge{position:absolute;top:8px;left:8px;background:rgba(255,253,249,.92);color:var(--muted);font-size:12px;padding:2px 9px;border-radius:999px}
+button.zoom{all:unset;display:block;width:100%;cursor:zoom-in}
+button.zoom span{display:none}
+figcaption{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:8px}
+figcaption b{color:var(--ink)}
+.figbar{color:var(--muted);font-size:14px}
+
+/* Watch / radar / plan / meta */
+.watch-item h4{margin:0 0 4px}
+.watch-item .who{margin:4px 0 10px}
+.watch-item p:last-of-type{margin-bottom:8px}
+.watch-item .src{font-weight:600}
+.radar{margin:0;padding-left:20px}
+.radar li{margin-bottom:12px}
+.radar a{text-decoration:none!important}
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:14px 18px;cursor:pointer;user-select:none}
+.check .box{width:22px;height:22px;flex:0 0 auto;border:2px solid var(--faint);border-radius:7px;display:flex;align-items:center;justify-content:center;margin-top:2px;background:none;padding:0}
+.check .box svg{width:13px;height:13px;stroke:#fff;stroke-width:3;fill:none;opacity:0}
+.check.done .box{background:var(--sage);border-color:var(--sage)}
+.check.done .box svg{opacity:1}
+.check.done .txt{color:var(--faint);text-decoration:line-through}
+.check .txt{flex:1}
+.check .when{color:var(--muted);font-size:13px;background:var(--sky-soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.review-box label{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;cursor:pointer}
+.review-box label:last-child{margin-bottom:0}
+.review-box input[type=checkbox]{width:20px;height:20px;margin-top:4px;accent-color:var(--sage);flex:0 0 auto}
+.meta{font-size:14.5px;color:var(--muted)}
+.meta>div{margin-bottom:4px}
+.meta b{color:var(--ink);font-weight:600;margin-right:6px}
+.funnel{color:var(--muted)}
+.filtered{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14.5px;color:var(--muted)}
+.plan{background:var(--card);border-radius:var(--r);padding:24px 28px 24px 48px}
+.top5{padding-left:22px;margin:0}
+.top5 li span{display:block;color:var(--muted);font-size:15px}
+.toc{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.toc b{color:var(--faint);font-weight:600}
+
+/* Search and filters */
+.toolbar,.tools-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.search-label{display:block;width:100%}
+.search-label span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+input[type=search],.search{width:100%;flex:1 1 220px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px;outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+.flt,.reset{font:inherit;font-size:14.5px;border:0;border-radius:999px;padding:7px 14px;background:var(--bg);color:var(--muted);cursor:pointer}
+.box .flt{background:var(--bg)}
+.flt.on{background:var(--accent);color:#fff}
+.reset{background:none;color:var(--accent);font-weight:600}
+.result,.found,.empty{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+
+/* Desktop sidebar (AI Engineering list) */
+.side{display:none}
+@media (min-width:1320px){
+  .side{display:block;position:fixed;left:24px;top:84px;width:250px;max-height:calc(100vh - 110px);overflow:auto;font-size:13.5px;line-height:1.4;scrollbar-width:thin}
+  .side ol{padding-left:22px;margin:0}
+  .side li{margin-bottom:8px}
+  .side a{color:var(--muted)}
+}
+
+/* Lightbox */
+#lb{position:fixed;inset:0;z-index:200;background:rgba(43,40,38,.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:64px 16px 32px;overflow:auto;cursor:zoom-out}
+#lb.on,#lb.open{display:flex}
+#lb img{max-width:94vw;max-height:78vh;border-radius:12px;background:#fff}
+#lbbox,.lbinner{max-width:94vw;background:#fff;border-radius:12px;overflow:auto;max-height:calc(100vh - 140px)}
+#lbbox img,.lbinner img{display:block;width:100%;height:auto;max-width:100%;max-height:none;border-radius:0}
+#lb .lbcap{color:#f5f0e8;font-size:14.5px;line-height:1.5;margin-top:14px;max-width:760px;text-align:center}
+#lb .lbbtn,#lb .lbsrc{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px}
+#lb .lbbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#lb .close{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:26px;line-height:44px;text-align:center;cursor:pointer;padding:0}
+
+/* Phones */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .hero{padding-top:28px}
+  h1{font-size:31px}
+  h2{font-size:25px}
+  h3{font-size:21px}
+  .sub,.hero>.lead,.hero .wrap>.lead{font-size:17px}
+  .talk,.box,.review-box,.watch-item,.meta,.funnel,.trick,.item,.card,.filtered{padding:20px 18px;border-radius:18px}
+  .try,.apply-panel,.key-point{padding:14px 16px;margin-left:-4px;margin-right:-4px}
+  .lead-in,.gist,.copy p,.about p{font-size:17px}
+  .shead{margin-top:40px}
+  .plan{padding:20px 18px 20px 38px}
+  .nav-in{padding:8px 12px;gap:10px}
+  .brand{font-size:14px}
+  .check{padding:12px 14px}
+  .check{flex-wrap:wrap}
+  .check .when{margin-left:34px}
+  figure{margin:16px -6px}
+  article .about,article .key{padding:0!important;background:none!important;border:0!important}
+}
+</style>
+<style data-page>
+  .wrap{max-width:900px}
+  section{padding-bottom:8px}
+
+  .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--gap);align-items:stretch;margin-top:8px}
+  .thesis-card{background:var(--card);border-radius:var(--r);padding:26px 28px}
+  .thesis-card .lab{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:8px}
+  .thesis-card p{font-size:19px;line-height:1.5;font-weight:500;margin:0}
+  .thesis-card .accent{color:var(--accent);font-weight:600}
+  .cover{position:relative;display:block;border-radius:var(--r);overflow:hidden;background:var(--card);min-height:220px}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .ribbon{position:absolute;left:12px;bottom:12px;right:12px;background:rgba(255,253,249,.94);color:var(--ink);font-size:15px;font-weight:600;padding:10px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center}
+  .watch{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:var(--accent);color:#fff;font-weight:600;padding:10px 18px;border-radius:999px;min-height:44px}
+
+  .tc{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px;white-space:nowrap;display:inline-flex;align-items:center;min-height:30px}
+  .shead .tc{margin-left:auto}
+
+  .grid{display:grid;gap:var(--gap)}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .grid .card{margin:0;padding:22px 24px}
+  .card h3{font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .card h3 .ic{width:32px;height:32px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+  .card p{margin:0 0 10px;color:var(--muted)}
+  .card p:last-child{margin-bottom:0}
+  .card strong{color:var(--ink)}
+  .card ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+  .card li{margin:4px 0}
+  .prose{background:var(--card);border-radius:var(--r);padding:22px 26px;margin-bottom:var(--gap)}
+  .prose p{margin:0 0 12px}
+  .prose p:last-child{margin-bottom:0}
+  .prose ul{margin:6px 0 12px;padding-left:22px}
+  .prose li{margin:5px 0}
+
+  .canvas{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:var(--gap)}
+  .canvas svg{width:100%;height:auto;display:block;margin-inline:auto}
+  .canvas.narrow svg{max-width:440px}
+  svg text{font-family:var(--sans)}
+  .cap-hand{font-size:14.5px;color:var(--muted);text-align:center;padding:8px 0 2px}
+
+  figure{margin:0 0 var(--gap)}
+  figure .shot img{width:100%}
+
+  .code{background:var(--code);border-radius:14px;overflow:hidden;margin:0 0 var(--gap)}
+  .code .bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+  .code .bar .lang{font-size:12.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  .code pre{margin:0;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:14px;line-height:1.6;color:#4a3a2e;background:none;border-radius:0}
+  .code pre .cm{color:var(--muted)}
+
+  .stages{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;counter-reset:st;margin-bottom:var(--gap)}
+  .stage{background:var(--card);border-radius:16px;padding:14px 12px;position:relative}
+  .stage .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .stage b{display:block;font-size:15.5px;line-height:1.3;margin:4px 0}
+  .stage span{font-size:14px;color:var(--muted);line-height:1.35;display:block}
+  .stage.goal{background:var(--sage-soft)}
+
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  .quote{background:var(--card);border-radius:18px;padding:20px 22px;border-left:4px solid var(--accent-soft)}
+  .quote .q{font-size:18px;line-height:1.45;font-weight:500}
+  .quote .m{margin-top:10px;font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  .tl{position:relative;padding-left:28px}
+  .tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .tl-item{position:relative;background:var(--card);border-radius:18px;padding:16px 20px;margin-bottom:var(--gap)}
+  .tl-item::before{content:"";position:absolute;left:-26px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+  .tl-item.big::before{background:var(--accent)}
+  .tl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tl-head h4{font-size:17px;margin:0}
+  .tl-item p{margin:6px 0 0;color:var(--muted)}
+  .tl-thumbs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .tl-thumbs .shot{width:220px;flex:0 0 auto;margin-inline:0}
+
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+  .fact{background:var(--card);border-radius:18px;padding:18px 14px;text-align:center}
+  .fact .n{font-size:30px;font-weight:700;color:var(--accent);line-height:1.15}
+  .fact .l{font-size:14px;color:var(--muted);margin-top:4px}
+  .fact.ok .n{color:var(--sage)}
+
+  .note{font-size:15px;color:var(--muted);background:var(--sky-soft);border-radius:14px;padding:14px 18px;margin:0 0 var(--gap)}
+  .note b{color:var(--ink)}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .pill{font-size:14px;padding:3px 12px;border-radius:999px;background:var(--lav-soft);color:#5a5470}
+  #lb img{max-width:min(94vw,1344px)}
+  .shot .badge{top:auto;left:auto;bottom:8px;right:8px}
+
+  @media(max-width:840px){
+    .hero-grid,.g2,.g3,.quotes{grid-template-columns:1fr}
+    .stages{grid-template-columns:repeat(2,1fr)}
+    .facts{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    .tl-thumbs .shot{width:100%}
+    .thesis-card,.prose{padding:20px 18px}
+  }
+</style>
+
+<style data-visual-html-responsive="v1">
+:root {
+  --page-gutter: 22px;
+  --gutter: 22px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: visible !important;
+}
+
+.wrap,
+.nav-in,
+footer,
+[data-mobile-container] {
+  width: 100% !important;
+  margin-inline: auto;
+  padding-inline: var(--page-gutter) !important;
+}
+
+section {
+  scroll-margin-top: 70px;
+}
+
+.grid > *,
+.hero-grid > *,
+.split > *,
+.quotes > *,
+.checks > *,
+.facts > *,
+.tools > *,
+.debate > *,
+.nav-links,
+.navlinks,
+.shead > *,
+.sec-head > *,
+.tl-item,
+.timeline > *,
+[data-mobile-stack] > * {
+  min-width: 0;
+}
+
+img,
+video,
+audio,
+canvas,
+iframe,
+figure {
+  max-width: 100% !important;
+}
+
+img,
+video,
+canvas {
+  height: auto;
+}
+
+video,
+audio,
+iframe {
+  display: block;
+  width: 100% !important;
+}
+
+iframe {
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+svg {
+  max-width: 100%;
+}
+
+pre,
+table,
+.tbl,
+[data-mobile-scroll] {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+table,
+.tbl {
+  display: block;
+}
+
+[data-mobile-scroll] > svg {
+  width: 640px !important;
+  min-width: 640px !important;
+  max-width: none !important;
+  height: auto;
+}
+
+.k,
+.srcline,
+.srcline code,
+.eyebrow,
+.chip,
+.pill,
+.tag,
+.au,
+.src,
+.tc,
+.t,
+.timecode,
+.trick-head h3,
+.item-head h3,
+.check .txt,
+.talk p,
+.trick p,
+.trick li,
+.item p,
+.item li,
+.card p,
+.card li,
+.quote .q,
+.quote .ru,
+blockquote .ru,
+.tl-item p,
+.timeline p,
+.deb li,
+.callout,
+.fact .d,
+.tool .desc,
+[data-mobile-copy],
+[data-mobile-copy] p,
+[data-mobile-copy] li,
+[data-mobile-copy] dd,
+[data-mobile-wrap],
+code:not(pre code),
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.eyebrow,
+.chip,
+.pill,
+.tag,
+.au,
+.src,
+.links .src {
+  max-width: 100%;
+}
+
+.src,
+.links .src {
+  white-space: normal !important;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 18px;
+    --gutter: 18px;
+    --radius: 14px;
+  }
+
+  .nav-in,
+  nav .wrap {
+    min-height: 60px;
+    height: auto !important;
+    gap: 8px !important;
+    padding-block: 8px !important;
+  }
+
+  .brand,
+  .navbrand {
+    display: none !important;
+  }
+
+  .nav-links,
+  .navlinks {
+    width: 100%;
+    margin-left: 0 !important;
+    padding-bottom: 2px;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .nav-links::-webkit-scrollbar,
+  .navlinks::-webkit-scrollbar {
+    display: block;
+    height: 2px;
+  }
+
+  nav a,
+  a.src,
+  a.tc,
+  a.t,
+  a.timecode,
+  a.btn,
+  button,
+  [role="button"],
+  .lbbtn,
+  #lb .close,
+  .lightbox .close,
+  [data-seek] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  nav a,
+  a.src,
+  a.tc,
+  a.t,
+  a.timecode,
+  a.btn,
+  button,
+  [role="button"],
+  .lbbtn,
+  #lb .close,
+  .lightbox .close,
+  a[data-seek],
+  button[data-seek],
+  span[data-seek] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links a,
+  .navlinks a {
+    flex: 0 0 auto;
+    padding: 9px 8px !important;
+  }
+
+  section {
+    padding-block: 52px 36px !important;
+    scroll-margin-top: 56px !important;
+  }
+
+  header.hero,
+  .hero {
+    padding-block: 24px 24px !important;
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 8vw, 36px) !important;
+    line-height: 1.1;
+    margin-top: 18px;
+  }
+
+  .g2,
+  .g3,
+  .g4,
+  .grid:not(.g2):not(.g3):not(.g4),
+  .hero-grid,
+  .split,
+  .quotes,
+  .checks,
+  .facts,
+  .tools,
+  .debate,
+  [data-mobile-stack="grid"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-mobile-stack="flex"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .canvas:not([data-mobile-diagram="reflow"]),
+  figure:not([data-mobile-diagram="reflow"]):has(> svg[viewBox]) {
+    max-width: 100%;
+    overflow-x: auto !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .canvas:not([data-mobile-diagram="reflow"]) > svg[viewBox]:not([data-mobile-diagram="reflow"]),
+  figure:not([data-mobile-diagram="reflow"]) > svg[viewBox]:not([data-mobile-diagram="reflow"]) {
+    width: 640px !important;
+    min-width: 640px !important;
+    max-width: none !important;
+    height: auto;
+  }
+
+  .talk,
+  .trick,
+  .item,
+  .card,
+  .quote,
+  .fact,
+  .check:not(ul),
+  .check > li,
+  .deb,
+  .thesis,
+  .thesis-card,
+  blockquote,
+  .callout,
+  [data-mobile-card] {
+    padding: 20px 18px !important;
+  }
+
+  blockquote {
+    margin-inline: 0 !important;
+  }
+
+  .trick-head,
+  .item-head,
+  .shead,
+  .sec-head,
+  .code .bar,
+  .tl-head,
+  blockquote footer {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .shead,
+  .sec-head {
+    align-items: flex-start;
+    margin-bottom: 20px !important;
+  }
+
+  .shead h2,
+  .sec-head h2 {
+    font-size: 24px !important;
+  }
+
+  .shead .src,
+  .sec-head .src {
+    margin-left: 0 !important;
+  }
+
+  .trick-head .tnum,
+  .item-head .tnum {
+    min-width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+
+  .trick-head h3,
+  .item-head h3 {
+    padding-top: 4px;
+    font-size: 20px;
+  }
+
+  .who {
+    padding-left: 0;
+  }
+
+  .about,
+  .key,
+  .try,
+  .risk {
+    padding: 15px 16px;
+  }
+
+  .hero .sub,
+  .hero .lede,
+  .hero .lead,
+  .lead,
+  .lede,
+  .sec-sub,
+  .talk p,
+  .trick p,
+  .trick li,
+  .item p,
+  .item li,
+  .card p,
+  .card li,
+  .quote .q,
+  .quote .ru,
+  blockquote .ru,
+  .tl-item p,
+  .timeline p,
+  .check .txt,
+  .check > li,
+  .deb li,
+  .callout,
+  .fact .d,
+  .tool .desc,
+  .watch-item p,
+  [data-mobile-copy],
+  [data-mobile-copy] p,
+  [data-mobile-copy] li,
+  [data-mobile-copy] dd {
+    font-size: 16px !important;
+  }
+
+  .fact {
+    align-items: flex-start;
+  }
+
+  .fact .v {
+    min-width: 0 !important;
+  }
+
+  .tl {
+    padding-left: 24px;
+  }
+
+  .tl-thumbs .shot {
+    width: 100% !important;
+  }
+
+  .links {
+    align-items: stretch;
+  }
+
+  .links .src {
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+
+  .check:not(ul) {
+    flex-wrap: wrap;
+  }
+
+  .check .txt {
+    flex: 1 1 220px;
+  }
+
+  #lb,
+  .lightbox {
+    padding: 16px !important;
+  }
+
+  footer {
+    padding-block: 36px 60px !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="dot"></span>AI&nbsp;First в&nbsp;Avito</div>
+    <div class="nav-links">
+      <a href="#tldr">Суть</a>
+      <a href="#metrics">Метрики</a>
+      <a href="#factors">Старт</a>
+      <a href="#repo">Репозиторий</a>
+      <a href="#auto">Автоматизации</a>
+      <a href="#wiki">LLM&nbsp;Wiki</a>
+      <a href="#skills">Скиллы</a>
+      <a href="#os">Agentic&nbsp;OS</a>
+      <a href="#factory">AI&nbsp;Factory</a>
+      <a href="#future">Дальше</a>
+      <a href="#timeline">Таймлайн</a>
+      <a href="#apply">Применить</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <span class="eyebrow">● Доклад · AI Native Conf 2026 · трек «Агентный инжиниринг»</span>
+  <h1>Опыт внедрения агентской разработки в&nbsp;Avito</h1>
+  <p class="sub">Алексей Кардаш, тимлид в&nbsp;Avito, показывает путь команды от&nbsp;первых сессий с&nbsp;агентом в&nbsp;терминале до&nbsp;AI Factory: оркестратора, который сам ведёт задачу из&nbsp;Jira до&nbsp;приёмки человеком.</p>
+  <div class="chips">
+    <span class="chip">🎤 <b>Алексей Кардаш</b>, AvitoTech</span>
+    <span class="chip">⏱ <b>48:55</b></span>
+    <span class="chip">▶️ YouTube · HighLoad Channel</span>
+    <span class="chip">👁 3 384 просмотра</span>
+  </div>
+  <div class="hero-grid">
+    <div class="thesis-card">
+      <div class="lab">Главный тезис</div>
+      <p>Агентскую разработку внедряют <span class="accent">поэтапно</span>: простые метрики, доступ к&nbsp;моделям, общий репозиторий команды, скиллы и&nbsp;автоматизации, затем <span class="accent">LLM Wiki</span> как&nbsp;общий контекст и&nbsp;только после этого автономный цикл. Возможности агента в&nbsp;первую очередь определяет <span class="accent">контекст</span>.</p>
+      <a class="watch" href="https://www.youtube.com/watch?v=mtIYavjakFM" target="_blank" rel="noopener">▶ Смотреть на&nbsp;YouTube</a>
+    </div>
+    <a class="cover" href="https://www.youtube.com/watch?v=mtIYavjakFM" target="_blank" rel="noopener">
+      <img src="thumbnail.jpg" alt="Постер доклада Алексея Кардаша на AI Native Conf 2026">
+      <div class="ribbon">Открыть видео на&nbsp;YouTube ↗</div>
+    </a>
+  </div>
+</header>
+
+<section id="tldr" class="wrap" style="padding-top:30px">
+  <div class="shead rv"><span class="num">TL;DR</span><h2>Суть за&nbsp;минуту</h2></div>
+  <div class="grid g3">
+    <div class="card rv"><h3><span class="ic">📊</span>Эффект измерили</h3><p>За&nbsp;март–июль story points выросли на&nbsp;<strong>52%</strong>, закрытые задачи на&nbsp;<strong>88%</strong>, созданные PR на&nbsp;<strong>44%</strong>. Планирование осталось предсказуемым: done total 86%, cancel rate 2%.</p></div>
+    <div class="card rv"><h3><span class="ic">📁</span>Один репозиторий на&nbsp;команду</h3><p>Агента всегда запускают из&nbsp;репозитория team-context с&nbsp;AGENTS.md, скиллами, скриптами и&nbsp;хуками. Правки пушат сразу в&nbsp;master, git-хуки раздают их&nbsp;всем.</p></div>
+    <div class="card rv"><h3><span class="ic">⏰</span>Скиллы без&nbsp;человека</h3><p>Скиллы запускаются по&nbsp;cron, сообщению в&nbsp;Mattermost или&nbsp;появлению PR. Агент разбирает алерты и&nbsp;сам доводит обновления библиотек до&nbsp;продакшена.</p></div>
+    <div class="card rv"><h3><span class="ic">🧠</span>LLM Wiki</h3><p>Confluence, Mattermost, документация и&nbsp;Stash собираются в&nbsp;вики из&nbsp;md-файлов. По&nbsp;словам автора, это&nbsp;ускорило команду сильнее всего остального вместе взятого.</p></div>
+    <div class="card rv"><h3><span class="ic">🏭</span>AI Factory</h3><p>Задача с&nbsp;лейблом в&nbsp;Jira проходит discovery, исследование, код, ревью и&nbsp;тесты в&nbsp;симуляторах. Человек ставит задачу и&nbsp;принимает результат. Сейчас так закрывается около 20–30% задач.</p></div>
+    <div class="card rv"><h3><span class="ic">🧪</span>Майндсет экспериментатора</h3><p>Agentic OS не&nbsp;строят один раз. Её&nbsp;улучшают после каждой задачи, по&nbsp;опыту других команд, под&nbsp;новые модели и&nbsp;по&nbsp;разбору логов сессий.</p></div>
+  </div>
+</section>
+
+<section id="metrics" class="wrap">
+  <div class="shead rv"><span class="num">01</span><h2>Сначала метрики, потом инструменты</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=139s" target="_blank" rel="noopener">02:19</a></div>
+  <p class="lead rv">Доклад построен по&nbsp;кривой зрелости: каждый следующий этап даёт больше эффекта, но&nbsp;опирается на&nbsp;предыдущий.</p>
+
+  <div class="stages rv" data-mobile-stack="grid">
+    <div class="stage"><div class="n">01</div><b>AI-инструменты</b><span>настраиваем агентов</span></div>
+    <div class="stage"><div class="n">02</div><b>Ежедневная работа</b><span>решаем реальные задачи</span></div>
+    <div class="stage"><div class="n">03</div><b>Командные Skills</b><span>создаём переиспользуемые процессы</span></div>
+    <div class="stage"><div class="n">04</div><b>Agentic OS</b><span>формируем целостную среду</span></div>
+    <div class="stage"><div class="n">05</div><b>AI Factory</b><span>автоматизированный конвейер</span></div>
+    <div class="stage goal"><div class="n">06</div><b>AI Native SDLC</b><span>конечная точка кривой</span></div>
+  </div>
+
+  <div class="prose rv">
+    <p>Time to market в&nbsp;Avito не&nbsp;подошёл. За&nbsp;один-два спринта команда закрывает одну-две крупные фичи, и&nbsp;на&nbsp;таком малом числе точек прирост статистически незначим. Поэтому взяли стандартные agile-метрики производительности: story points, закрытые задачи, созданные PR.</p>
+    <p>Эти метрики не&nbsp;измеряют ценность напрямую. Автор опирается на&nbsp;зрелую приоритизацию: задача попадает в&nbsp;разработку только после сравнения с&nbsp;бэклогом и&nbsp;оценки влияния на&nbsp;метрики. Если команда делает больше уже отобранных задач, она приносит больше пользы. Это упрощение, и&nbsp;автор так его&nbsp;и&nbsp;называет.</p>
+    <p>Предсказуемость контролируют три метрики: <b>done total</b> (доля выполненных задач из&nbsp;запланированных в&nbsp;спринт, зелёная зона выше 80%), <b>cancel rate</b> (отменённые после старта спринта) и&nbsp;<b>scope drop</b>. Контрметрики: возвраты из&nbsp;тестирования, баги в&nbsp;продакшене, доля релизов с&nbsp;роллбэками. Каждую команда считает сама по&nbsp;доступной телеметрии, без&nbsp;отдельной аналитической команды.</p>
+  </div>
+
+  <div class="facts rv">
+    <div class="fact"><div class="n">+52%</div><div class="l">story points, март → июль</div></div>
+    <div class="fact"><div class="n">+88%</div><div class="l">закрытые задачи</div></div>
+    <div class="fact"><div class="n">+44%</div><div class="l">созданные PR</div></div>
+    <div class="fact ok"><div class="n">86%</div><div class="l">avg done total (норма > 80%)</div></div>
+    <div class="fact ok"><div class="n">2%</div><div class="l">avg cancel rate</div></div>
+    <div class="fact ok"><div class="n">15%</div><div class="l">avg scope drop</div></div>
+  </div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0002-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=450s" data-cap="Слайд 5, 07:30. Метрики команды за Q1–Q2: столбцы «март → июль» по story points, закрытым задачам и PR, справа ключевые agile-метрики.">
+      <img src="frames/browser-0002-slide.png" alt="Слайд «Метрики команды за Q1–Q2»: +52%, +88%, +44%, done total 86%, cancel rate 2%, scope drop 15%" loading="lazy">
+      <span class="badge">📺 07:30</span>
+    </div>
+    <figcaption><b>Как это&nbsp;в&nbsp;видео.</b> Замер сделан на&nbsp;начальном этапе внедрения. Автор подчёркивает: это&nbsp;не&nbsp;десятикратный рост из&nbsp;маркетинга, зато все три метрики растут согласованно. Значит, команда не&nbsp;«раздувала» оценки и&nbsp;не&nbsp;дробила задачи искусственно.</figcaption>
+  </figure>
+</section>
+
+<section id="factors" class="wrap">
+  <div class="shead rv"><span class="num">02</span><h2>Четыре фактора на&nbsp;старте</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=501s" target="_blank" rel="noopener">08:21</a></div>
+  <p class="lead rv">С&nbsp;этих условий Avito начинал внедрение. Все четыре ведут к&nbsp;одной цели: росту AI adoption.</p>
+
+  <div class="canvas narrow rv" data-mobile-diagram="reflow">
+    <svg viewBox="0 0 400 400" role="img" aria-label="Схема конспекта: четыре фактора внедрения ведут к AI adoption">
+      <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b655f"/></marker></defs>
+      <g font-size="14">
+        <rect x="8" y="10" width="180" height="96" rx="14" fill="var(--sky-soft)"/>
+        <text x="22" y="38" font-weight="700" fill="var(--ink)">Доступ к&nbsp;моделям</text>
+        <text x="22" y="62" font-size="13" fill="var(--muted)">frontier и&nbsp;внутренний</text>
+        <text x="22" y="80" font-size="13" fill="var(--muted)">контур через шлюз</text>
+        <text x="22" y="98" font-size="13" fill="var(--muted)">Avito AI + телеметрия</text>
+
+        <rect x="212" y="10" width="180" height="96" rx="14" fill="var(--lav-soft)"/>
+        <text x="226" y="38" font-weight="700" fill="var(--ink)">Обучение</text>
+        <text x="226" y="62" font-size="13" fill="var(--muted)">курсы, воркшопы,</text>
+        <text x="226" y="80" font-size="13" fill="var(--muted)">мастер-классы на</text>
+        <text x="226" y="98" font-size="13" fill="var(--muted)">внутренней платформе</text>
+
+        <rect x="8" y="294" width="180" height="96" rx="14" fill="var(--accent-soft)"/>
+        <text x="22" y="322" font-weight="700" fill="var(--ink)">Обмен практиками</text>
+        <text x="22" y="346" font-size="13" fill="var(--muted)">команды делятся</text>
+        <text x="22" y="364" font-size="13" fill="var(--muted)">успешными кейсами</text>
+        <text x="22" y="382" font-size="13" fill="var(--muted)">внутри и&nbsp;снаружи</text>
+
+        <rect x="212" y="294" width="180" height="96" rx="14" fill="var(--sage-soft)"/>
+        <text x="226" y="322" font-weight="700" fill="var(--ink)">Контекст агента</text>
+        <text x="226" y="346" font-size="13" fill="var(--muted)">MCP ко&nbsp;всей инфре:</text>
+        <text x="226" y="364" font-size="13" fill="var(--muted)">от&nbsp;баг-трекера</text>
+        <text x="226" y="382" font-size="13" fill="var(--muted)">до&nbsp;деплоя</text>
+
+        <rect x="120" y="170" width="160" height="56" rx="28" fill="var(--ink)"/>
+        <text x="200" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#fffdf9">AI adoption</text>
+      </g>
+      <g stroke="#6b655f" stroke-width="1.6" fill="none" marker-end="url(#ar1)">
+        <path d="M98 106 L150 168"/><path d="M302 106 L250 168"/>
+        <path d="M98 294 L150 228"/><path d="M302 294 L250 228"/>
+      </g>
+    </svg>
+    <div class="cap-hand">Схема конспекта по&nbsp;слайду 6 и&nbsp;рассказу (08:21–11:14)</div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🔥</span>Зачем «жечь токены»</h3><p>Полгода назад бигтехи вводили KPI на&nbsp;расход токенов, и&nbsp;это напоминало оценку инженеров по&nbsp;строкам кода. Автор видит прямую связь между расходом токенов и&nbsp;опытом: рынок задач и&nbsp;технологий новый, поэтому уникальный опыт работы с&nbsp;агентами и&nbsp;становится главной ценностью.</p></div>
+    <div class="card rv"><h3><span class="ic">🖥️</span>Первый сдвиг инженера</h3><p>Базовые навыки проходят все: plan mode, управление контекстом, MCP, субагенты, auto mode, настройка security. Дальше восторг от&nbsp;одного терминала сменяется десятками параллельных сессий. Инженер ведёт много потоков задач одновременно вместо одной долгой.</p></div>
+  </div>
+</section>
+
+<section id="repo" class="wrap">
+  <div class="shead rv"><span class="num">03</span><h2>Общий репозиторий команды и&nbsp;AGENTS.md</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=883s" target="_blank" rel="noopener">14:43</a></div>
+  <p class="lead rv">В&nbsp;Avito больше 4000 микросервисов. Раскладывать AGENTS.md, скиллы и&nbsp;скрипты по&nbsp;каждому из&nbsp;них и&nbsp;поддерживать их&nbsp;там нереально.</p>
+
+  <div class="code rv">
+    <div class="bar"><span class="lang">team-context</span></div>
+    <pre data-mobile-scroll>team-context/
+├─ AGENTS.md   <span class="cm"># + Karpathy.md, PII.md, WRITING.md</span>
+├─ Skills/
+├─ scripts/
+├─ hooks/
+└─ rules/</pre>
+  </div>
+
+  <div class="prose rv">
+    <p>Каждый участник команды клонирует репозиторий и&nbsp;запускает агента из&nbsp;его папки. Так делают и&nbsp;инженеры, и&nbsp;discovery-команда. Рабочая директория сама подключает AGENTS.md, а&nbsp;вместе с&nbsp;ним скиллы, скрипты, хуки и&nbsp;правила.</p>
+    <ul>
+      <li><b>Улучшения пушат сразу в&nbsp;master</b>, без&nbsp;pull request: ревью правок скиллов затягивает обмен. История изменений и&nbsp;откат остаются за&nbsp;счёт git.</li>
+      <li><b>git-хуки ставят скиллы локально</b> через симлинки, поэтому новый скилл сразу доступен всем.</li>
+      <li><b>Новичок получает правила команды автоматически</b> при&nbsp;первом запуске агента из&nbsp;этого workspace.</li>
+    </ul>
+  </div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0003-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=900s" data-cap="Слайд 8, 15:00. Структура team-context, три правила работы с ним и что это даёт: общие принципы в разных репозиториях, быструю актуализацию и прозрачную историю.">
+      <img src="frames/browser-0003-slide.png" alt="Слайд «Общий репозиторий команды»: дерево team-context и правила работы" loading="lazy">
+      <span class="badge">📺 15:00</span>
+    </div>
+    <figcaption><b>Что хранят и&nbsp;как работают.</b> Слева структура репозитория, справа три правила: запуск агента только отсюда, пуш в&nbsp;master, git-hooks для&nbsp;установки скиллов.</figcaption>
+  </figure>
+
+  <div class="grid g3">
+    <div class="card rv"><h3><span class="ic">📐</span>Karpathy.md</h3><p>Принципы Андрея Карпаты: Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution. Модели раньше сразу бросались в&nbsp;реализацию и&nbsp;строили «космический корабль» там, где хватало простого решения. Часть правил новые модели уже соблюдают сами.</p></div>
+    <div class="card rv"><h3><span class="ic">🔒</span>PII.md</h3><p>Правила работы с&nbsp;персональными данными. Закрытую информацию обрабатывают во&nbsp;внутреннем контуре, открытую можно отдавать внешним моделям. На&nbsp;слайде также безопасное хранение паролей и&nbsp;разделение тестовых и&nbsp;реальных пользователей.</p></div>
+    <div class="card rv"><h3><span class="ic">✍️</span>WRITING.md</h3><p>Задаёт стиль ответов и&nbsp;документов агента. Основа: упрощённый технический русский язык по&nbsp;ГОСТ Р 58049–2017. Стандарт создан для&nbsp;инструкций, где нет места разным толкованиям, и&nbsp;с&nbsp;ним агент пишет заметно короче и&nbsp;понятнее.</p></div>
+  </div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0004-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1130s" data-cap="Слайд 9, 18:50. AGENTS.md ссылается на три файла: Karpathy.md, PII.md и WRITING.md (УТР, ГОСТ Р 58049–2017).">
+      <img src="frames/browser-0004-slide.png" alt="Слайд «Правила агентской разработки»: AGENTS.md и три подключённых файла" loading="lazy">
+      <span class="badge">📺 18:50</span>
+    </div>
+    <figcaption><b>Как устроен AGENTS.md.</b> Корневой файл короткий и&nbsp;раздаёт ответственность по&nbsp;трём темам: инженерные принципы, персональные данные, стиль текста.</figcaption>
+  </figure>
+</section>
+
+<section id="auto" class="wrap">
+  <div class="shead rv"><span class="num">04</span><h2>От&nbsp;скиллов к&nbsp;автоматизациям</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1215s" target="_blank" rel="noopener">20:15</a></div>
+  <p class="lead rv">Если процесс уже описан скиллом, человеку незачем вызывать его&nbsp;через слэш. Скилл запускается по&nbsp;событию.</p>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0005-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1300s" data-cap="Слайд 10, 21:40. Триггеры (cron, сообщение в Mattermost, появление пул-реквеста) запускают скилл автоматически. Примеры: обработка алертов (duty-engineer), анализ AUTOPR (pr-autopr-approver), обработка заявок от поддержки.">
+      <img src="frames/browser-0005-slide.png" alt="Слайд «От скиллов к Автоматизациям»: триггеры, автоматический запуск скилла и примеры" loading="lazy">
+      <span class="badge">📺 21:40</span>
+    </div>
+    <figcaption><b>Критерий готовности (DoD) этапа:</b> повторяемые процессы запускаются автоматически.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🚨</span>Алерты вместо дежурного</h3><p>Раньше дежурный инженер каждый день разбирал алерты своих микросервисов: чинить срочно или&nbsp;сеть просто моргнула. Теперь агент по&nbsp;cron собирает телеметрию, смотрит в&nbsp;Observer, ведёт справочник проблем и&nbsp;ранбуки. Люди подключаются, только когда агент сообщает о&nbsp;необычной срочной проблеме.</p></div>
+    <div class="card rv"><h3><span class="ic">🔁</span>AUTOPR без&nbsp;человека</h3><p>Отдельный бот создаёт в&nbsp;Stash пул-реквесты с&nbsp;обновлениями библиотек. Раньше человек искал в&nbsp;них проблемные места. Теперь агент сравнивает версии, прогоняет тесты, апрувит, мержит и&nbsp;доставляет изменения в&nbsp;продакшен. Человека в&nbsp;этом цикле нет.</p></div>
+  </div>
+</section>
+
+<section id="wiki" class="wrap">
+  <div class="shead rv"><span class="num">05</span><h2>LLM Wiki как&nbsp;второй мозг команды</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1377s" target="_blank" rel="noopener">22:57</a></div>
+  <p class="lead rv">Скиллов и&nbsp;AGENTS.md перестаёт хватать, когда агенту нужен продуктовый контекст фичи. Его Avito собирает в&nbsp;LLM Wiki. Другие команды используют RAG-системы.</p>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0006-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1600s" data-cap="Слайд 11, 26:40. Confluence, Mattermost, Docs и Stash проходят ingest в Raw, затем compile в Wiki. Вики читают агент и человек. Внизу четыре изменения для команды.">
+      <img src="frames/browser-0006-slide.png" alt="Слайд «LLM Wiki = Team Second Brain»: источники, Raw, Wiki, агент и человек" loading="lazy">
+      <span class="badge">📺 26:40</span>
+    </div>
+    <figcaption><b>Ingest → Raw → Compile → Wiki.</b> Источники складываются как&nbsp;md-файлы и&nbsp;картинки. Агент раскладывает их&nbsp;по&nbsp;папкам так, чтобы в&nbsp;них ориентировались и&nbsp;человек, и&nbsp;агент. Человек может открыть вики в&nbsp;Obsidian, но&nbsp;чаще спрашивает через агента.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">⚡</span>Контекст загружается сам</h3><p>Инструкции в&nbsp;рабочей папке сообщают агенту о&nbsp;вики. На&nbsp;вопрос «что&nbsp;со&nbsp;стримом профилей» он собирает статус, текущие проблемы и&nbsp;следующие шаги. Во&nbsp;время исследования агент сам дочитывает недостающий контекст.</p></div>
+    <div class="card rv"><h3><span class="ic">🔗</span>Утверждения проверяемы</h3><p>Агент помечает каждый вывод флагами и&nbsp;даёт ссылку на&nbsp;источник. Галлюцинации никуда не&nbsp;делись, а&nbsp;ссылка вида «договорились три недели назад» превращает догадку в&nbsp;факт, на&nbsp;который можно опираться.</p></div>
+    <div class="card rv"><h3><span class="ic">⚖️</span>Противоречия видны при&nbsp;ingest</h3><p>Когда в&nbsp;вики добавляют новый документ, агент находит конфликт с&nbsp;уже сохранённым знанием. Дальше команда решает, ошибка это&nbsp;или&nbsp;что-то поменялось.</p></div>
+    <div class="card rv"><h3><span class="ic">📖</span>Доменный язык</h3><p>Термин из&nbsp;DDD: ubiquitous language. При каждом ingest агент сверяет терминологию документа со&nbsp;словарём вики, сообщает о&nbsp;расхождениях и&nbsp;фиксирует разные значения одного термина в&nbsp;разных доменах.</p></div>
+  </div>
+</section>
+
+<section id="skills" class="wrap">
+  <div class="shead rv"><span class="num">06</span><h2>Скиллы на&nbsp;каждом этапе разработки</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1698s" target="_blank" rel="noopener">28:18</a></div>
+  <p class="lead rv">В&nbsp;какой-то момент скиллы покрывают почти все этапы. Слайд называет это&nbsp;зрелостью харнесса (harness&nbsp;— обвязка вокруг модели).</p>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0009-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1990s" data-cap="Слайд 12, 33:10. Скиллы по этапам: Discovery, Development, Code Review, QA, Deployment. DoD: все основные этапы разработки покрыты скиллами.">
+      <img src="frames/browser-0009-slide.png" alt="Слайд «Скиллы как зрелость харнесса»: пять колонок этапов со скиллами" loading="lazy">
+      <span class="badge">📺 33:10</span>
+    </div>
+    <figcaption><b>Пять колонок, по&nbsp;четыре скилла.</b> От&nbsp;grill-me и&nbsp;jira-task в&nbsp;Discovery до&nbsp;paas-deploy и&nbsp;duty-engineer в&nbsp;Deployment.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🔍</span>Discovery</h3><p><strong>grill-me</strong> запускает брейншторм: агент расспрашивает о&nbsp;гипотезе и&nbsp;выявляет corner cases. Похожий скилл есть в&nbsp;Superpowers. Ещё здесь прототипы с&nbsp;публикацией на&nbsp;внутренней платформе, запросы в&nbsp;DWH по&nbsp;текстовому описанию и&nbsp;декомпозиция в&nbsp;Jira.</p></div>
+    <div class="card rv"><h3><span class="ic">⌨️</span>Development</h3><p>Агенты умеют писать на&nbsp;Go, Kotlin и&nbsp;Swift, но&nbsp;не&nbsp;знают, какой код в&nbsp;Avito считается каноничным. Поэтому под&nbsp;каждый стек есть свой writer-скилл: avito-go-writer, avito-android-writer, avito-ios-writer, avito-fe-writer.</p></div>
+    <div class="card rv"><h3><span class="ic">🧐</span>Code Review</h3><p>LLM-ревью дополняют детерминированные проверки: когнитивная и&nbsp;цикломатическая сложность, мутационное тестирование, покрытие тестами. Скилл design-review сравнивает готовый экран с&nbsp;макетом и&nbsp;возвращает задачу в&nbsp;разработку, пока расхождения не&nbsp;исчезнут.</p></div>
+    <div class="card rv"><h3><span class="ic">📱</span>QA и&nbsp;Deployment</h3><p>End-to-end тесты покрывают не&nbsp;всё. Агент запускает нужную версию в&nbsp;симуляторах, через resource-manager создаёт тестовых пользователей, проходит сценарии и&nbsp;снимает скриншоты и&nbsp;видео под&nbsp;acceptance criteria. Деплой идёт канареечными релизами с&nbsp;автоматическим докатом до&nbsp;100%.</p></div>
+  </div>
+</section>
+
+<section id="os" class="wrap">
+  <div class="shead rv"><span class="num">07</span><h2>Spec Driven Development и&nbsp;Agentic OS</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2015s" target="_blank" rel="noopener">33:35</a></div>
+  <p class="lead rv">Для длинных автономных сессий нужны три вещи: LLM Wiki как&nbsp;база знаний, MCP и&nbsp;скиллы как&nbsp;инфраструктура и&nbsp;описанный процесс.</p>
+
+  <div class="prose rv">
+    <p>Команда пробовала Superpowers, OpenSpec и&nbsp;SpecKit. Все три задавали жёсткие рамки и&nbsp;оказались тяжеловесными: в&nbsp;них было много лишнего или&nbsp;того, к&nbsp;чему команда не&nbsp;готова. В&nbsp;итоге написали свой упрощённый AI Native SDLC, который закрывает нужные этапы проработки фичи.</p>
+    <p>Когда длинные сессии стали возможны, можно говорить об&nbsp;Agentic OS. Её&nbsp;обычно делят на&nbsp;четыре слоя, и&nbsp;улучшать можно каждый по&nbsp;отдельности.</p>
+  </div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0007-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2150s" data-cap="Слайд 14, 35:50. Четыре слоя Agentic OS: Orchestration, Memory & Context, Tool Registry, Guardrails — и чем каждый наполнен в Avito.">
+      <img src="frames/browser-0007-slide.png" alt="Слайд «Agentic OS»: Orchestration, Memory & Context, Tool Registry, Guardrails" loading="lazy">
+      <span class="badge">📺 35:50</span>
+    </div>
+    <figcaption><b>Четыре слоя.</b> Guardrails: security permissions, human in the loop, валидация вывода, sandbox. Tool Registry: MCP, скиллы, tools, хуки, CLI. Memory &amp; Context: MEMORY.md, AGENTS.md, LLM Wiki. Orchestration: готовый фреймворк или&nbsp;свой.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🔄</span>Откуда берутся улучшения</h3><ul>
+      <li><strong>Ретро после задачи:</strong> где пришлось направлять агента, какую проблему в&nbsp;инфре стоит вылечить.</li>
+      <li><strong>Чужой опыт:</strong> удачные практики других команд стоит перенести к&nbsp;себе и&nbsp;проверить.</li>
+      <li><strong>Новые модели:</strong> рекомендации вендоров меняются, и&nbsp;под них надо обновлять скиллы.</li>
+      <li><strong>Аудит LLM Wiki:</strong> вики устаревает, когда код уходит вперёд или&nbsp;инженеры забывают её&nbsp;дополнить.</li>
+    </ul></div>
+    <div class="card rv"><h3><span class="ic">📑</span>Пример: оглавление в&nbsp;скиллах</h3><p>По&nbsp;словам автора, Anthropic сообщила: если скилл ссылается на&nbsp;другие md-файлы, агент читает только первые 100 строк и&nbsp;пропускает файл, не&nbsp;найдя там нужного. Рекомендация: в&nbsp;начале файла дать оглавление (Table of&nbsp;Contents).</p><p>Команда прогнала это&nbsp;изменение через все скиллы и&nbsp;увидела рост на&nbsp;своих evals: агент стал читать файлы глубже.</p></div>
+  </div>
+
+  <div class="shead rv" id="dream"><span class="num">⏾</span><h2>Спим с&nbsp;пользой: агент улучшает себя</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2313s" target="_blank" rel="noopener">38:33</a></div>
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0010-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2350s" data-cap="Слайд 16, 39:10. Логи агентских сессий → Cron: Dream анализирует логи и даёт рекомендации → Reflect проверяет актуальность и группирует → Human in the Loop принимает решения.">
+      <img src="frames/browser-0010-slide.png" alt="Слайд «Спим с пользой»: логи сессий, Dream, Reflect, Human in the Loop" loading="lazy">
+      <span class="badge">📺 39:10</span>
+    </div>
+    <figcaption><b>Идея похожа на&nbsp;экспериментальную функцию Anthropic Auto Dreaming.</b> Логи сессий не&nbsp;удаляются, и&nbsp;скилл Dream по&nbsp;cron ищет в&nbsp;них, что&nbsp;шло плохо. Reflect отсеивает неактуальное и&nbsp;группирует рекомендации. Минорные правки скиллов применяются автоматически, критичные решает человек.</figcaption>
+  </figure>
+</section>
+
+<section id="factory" class="wrap">
+  <div class="shead rv"><span class="num">08</span><h2>AI Factory: задача на&nbsp;входе, проверенный результат на&nbsp;выходе</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2400s" target="_blank" rel="noopener">40:00</a></div>
+  <p class="lead rv">Оркестратор гоняет задачу по&nbsp;циклу, пока агент не&nbsp;соберёт пакет доказательств: скриншоты, зелёные тесты, покрытие, линтер, зелёный CI/CD. Только потом подключается человек.</p>
+
+  <div class="canvas narrow rv" data-mobile-diagram="reflow">
+    <svg viewBox="0 0 400 610" role="img" aria-label="Схема конспекта: цикл AI Team Orchestrator с возвратами">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b655f"/></marker>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b0603d"/></marker>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a6aa8"/></marker>
+      </defs>
+      <g font-size="14">
+        <rect x="20" y="8" width="230" height="50" rx="12" fill="var(--sky-soft)"/>
+        <text x="34" y="30" font-weight="700" fill="var(--ink)">Queued</text>
+        <text x="34" y="48" font-size="13" fill="var(--muted)">лейбл в&nbsp;Jira, статус очереди</text>
+
+        <rect x="20" y="76" width="230" height="50" rx="12" fill="var(--card)" stroke="var(--line)"/>
+        <text x="34" y="98" font-weight="700" fill="var(--ink)">Discovery</text>
+        <text x="34" y="116" font-size="13" fill="var(--muted)">требования, критерии приёмки</text>
+
+        <rect x="20" y="144" width="230" height="50" rx="12" fill="var(--card)" stroke="var(--line)"/>
+        <text x="34" y="166" font-weight="700" fill="var(--ink)">Research</text>
+        <text x="34" y="184" font-size="13" fill="var(--muted)">канон, платформы Avito</text>
+
+        <rect x="20" y="212" width="230" height="50" rx="12" fill="var(--card)" stroke="var(--line)"/>
+        <text x="34" y="234" font-weight="700" fill="var(--ink)">Implementation</text>
+        <text x="34" y="252" font-size="13" fill="var(--muted)">кодогенерация</text>
+
+        <rect x="20" y="280" width="230" height="50" rx="12" fill="var(--card)" stroke="var(--line)"/>
+        <text x="34" y="302" font-weight="700" fill="var(--ink)">Code Review</text>
+        <text x="34" y="320" font-size="13" fill="var(--muted)">скиллы проверки качества</text>
+
+        <rect x="20" y="348" width="230" height="50" rx="12" fill="var(--card)" stroke="var(--line)"/>
+        <text x="34" y="370" font-weight="700" fill="var(--ink)">Testing</text>
+        <text x="34" y="388" font-size="13" fill="var(--muted)">симуляторы, браузер, клиенты</text>
+
+        <rect x="20" y="416" width="230" height="50" rx="12" fill="var(--accent-soft)"/>
+        <text x="34" y="438" font-weight="700" fill="var(--ink)">Acceptance · человек</text>
+        <text x="34" y="456" font-size="13" fill="var(--muted)">артефакты: принять или&nbsp;вернуть</text>
+
+        <rect x="20" y="484" width="230" height="50" rx="12" fill="var(--sage-soft)"/>
+        <text x="34" y="506" font-weight="700" fill="var(--ink)">Done</text>
+        <text x="34" y="524" font-size="13" fill="var(--muted)">в&nbsp;продакшен</text>
+      </g>
+      <g stroke="#6b655f" stroke-width="1.5" marker-end="url(#ar2)">
+        <path d="M135 58 V74"/><path d="M135 126 V142"/><path d="M135 194 V210"/><path d="M135 262 V278"/><path d="M135 330 V346"/><path d="M135 398 V414"/><path d="M135 466 V482"/>
+      </g>
+      <g fill="none" stroke-width="1.6">
+        <path d="M250 305 H286 V237 H254" stroke="#b0603d" marker-end="url(#ar3)"/>
+        <path d="M250 373 H316 V237" stroke="#b0603d"/>
+        <path d="M250 441 H352 V169 H254" stroke="#7a6aa8" marker-end="url(#ar4)"/>
+      </g>
+      <g font-size="13">
+        <text x="20" y="562" fill="#b0603d" font-weight="600">— не&nbsp;прошло ревью или&nbsp;тесты → в&nbsp;реализацию</text>
+        <text x="20" y="584" fill="#7a6aa8" font-weight="600">— возвращено человеком → на&nbsp;исследование</text>
+        <text x="20" y="604" fill="var(--muted)">с&nbsp;комментарием, что&nbsp;поправить</text>
+      </g>
+    </svg>
+    <div class="cap-hand">Схема конспекта по&nbsp;слайду 18 и&nbsp;рассказу (41:35–43:50)</div>
+  </div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0008-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2500s" data-cap="Слайд 18, 41:40. AI Team Orchestrator: последовательные worker-фазы в одном запуске (Queued → Discovery → Research → Implementation → Code Review → Testing → Acceptance → Done) и три петли возврата. Мелкие подписи на исходном кадре читаются плохо; схема выше передаёт ту же структуру.">
+      <img src="frames/browser-0008-slide.png" alt="Слайд «AI Team — Yet Another Оркестратор»: фазы и петли возврата" loading="lazy">
+      <span class="badge">📺 41:40</span>
+    </div>
+    <figcaption><b>Оригинальный слайд.</b> Оранжевые петли: «не&nbsp;прошло код-ревью» и&nbsp;«не&nbsp;прошло тестирование». Фиолетовая: «возвращено человеком».</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🧱</span>Оркестратор может быть md-файлом</h3><p>Процесс можно описать простым markdown-файлом или&nbsp;собрать детерминированную систему. Рекомендация автора: начинать с&nbsp;очень простого и&nbsp;добавлять сложность по&nbsp;мере необходимости.</p></div>
+    <div class="card rv"><h3><span class="ic">📈</span>20–30% задач</h3><p>Не&nbsp;каждая задача проходит цикл, тем более с&nbsp;первого раза. Доля успешных сравнима с&nbsp;тем, что&nbsp;автор видел в&nbsp;Райфе: около 20–30%, и&nbsp;команда работает над&nbsp;её&nbsp;ростом. Главное: в&nbsp;цикле есть точки, где задачу возвращают и&nbsp;заставляют агента доказать, что&nbsp;всё работает.</p></div>
+  </div>
+</section>
+
+<section id="future" class="wrap">
+  <div class="shead rv"><span class="num">09</span><h2>Куда дальше</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2620s" target="_blank" rel="noopener">43:40</a></div>
+
+  <figure class="rv">
+    <div class="shot" data-full="frames/browser-0011-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2700s" data-cap="Слайд 21, 45:00. Направления развития вокруг AI Factory: Company Second Brain, Epic на входе, масштабирование AI Factory, новый AI First SDLC. Внизу четыре акселератора.">
+      <img src="frames/browser-0011-slide.png" alt="Слайд «Дальнейшее развитие автономной ИИ-разработки»: направления и акселераторы" loading="lazy">
+      <span class="badge">📺 45:00</span>
+    </div>
+    <figcaption><b>Направления и&nbsp;акселераторы.</b> Мелкие поясняющие подписи на&nbsp;кадре едва читаются, поэтому содержание продублировано карточками ниже.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">🧭</span>Направления</h3><ul>
+      <li><strong>Company Second Brain:</strong> одна LLM Wiki для&nbsp;продуктов, фич и&nbsp;платформ всей компании.</li>
+      <li><strong>Масштабирование AI Factory:</strong> изолированные sandbox-поды в&nbsp;Kubernetes под&nbsp;каждую задачу.</li>
+      <li><strong>Epic на&nbsp;входе:</strong> shift-left, агенту передают более крупные задачи.</li>
+      <li><strong>Новый AI First SDLC:</strong> процесс разработки строится вокруг автономных агентов, с&nbsp;оглядкой на&nbsp;рекомендации Anthropic, OpenAI и&nbsp;бигтехов.</li>
+    </ul></div>
+    <div class="card rv"><h3><span class="ic">🚀</span>Акселераторы</h3><ul>
+      <li><strong>Запрет на&nbsp;интерактивные сессии:</strong> инженер ставит задачу и&nbsp;даёт фидбэк по&nbsp;результату, а&nbsp;не&nbsp;сидит в&nbsp;терминале с&nbsp;агентом.</li>
+      <li><strong>100% агентского код-ревью:</strong> пока недостижимо, но&nbsp;ценность кода падает. Инженерам нужно решить, какие инструменты дать агенту для&nbsp;качественного ревью.</li>
+      <li><strong>Автоматизация самообучения:</strong> Dreaming без&nbsp;человека, решения по&nbsp;метрикам.</li>
+      <li><strong>Агенты в&nbsp;discovery:</strong> delivery ускорилось, а&nbsp;число хороших продуктовых гипотез заметно не&nbsp;выросло.</li>
+    </ul></div>
+  </div>
+
+  <div class="shead rv"><span class="num">✔</span><h2>Выводы автора</h2><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2813s" target="_blank" rel="noopener">46:53</a></div>
+  <div class="grid g2">
+    <div class="card rv"><h3><span class="ic">1</span>Поэтапно</h3><p>Нельзя объявить себя AI First компанией и&nbsp;на&nbsp;следующий день применить готовый фреймворк. Сначала команда набирает опыт и&nbsp;внутреннюю экспертизу, готовые решения только ускоряют путь.</p></div>
+    <div class="card rv"><h3><span class="ic">2</span>Экспериментатор вместо скептика</h3><p>Скептик ищет проблему в&nbsp;любом решении. Экспериментатор видит в&nbsp;проблеме повод улучшить харнесс и&nbsp;инфраструктуру агента.</p></div>
+    <div class="card rv"><h3><span class="ic">3</span>Понятные метрики</h3><p>Пусть на&nbsp;старте они простые и&nbsp;неточные: они показывают направление. Усложнять их&nbsp;можно позже.</p></div>
+    <div class="card rv"><h3><span class="ic">4</span>Контекст прежде всего</h3><p>Скиллы и&nbsp;MCP полезны, но&nbsp;без контекста о&nbsp;компании, команде, метриках и&nbsp;проблемах агенту каждый раз придётся объяснять всё заново.</p></div>
+  </div>
+</section>
+
+<section id="timeline" class="wrap">
+  <div class="shead rv"><span class="num">⏱</span><h2>Таймлайн доклада</h2></div>
+  <p class="lead rv">Время открывает видео на&nbsp;нужном моменте. Миниатюра открывает слайд крупно.</p>
+  <div class="tl rv">
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=106s" target="_blank" rel="noopener">01:46</a><h4>О&nbsp;докладчике</h4></div><p>20 лет коммерческой разработки, последние два года в&nbsp;Avito, фокус на&nbsp;внедрении AI в&nbsp;SDLC.</p></div>
+    <div class="tl-item big"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=139s" target="_blank" rel="noopener">02:19</a><h4>Кривая зрелости использования AI</h4></div><p>Шесть этапов от&nbsp;AI-инструментов до&nbsp;AI Native SDLC.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0001-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=160s" data-cap="Слайд 3, 02:40. Рост зрелости использования AI: AI-инструменты → Ежедневная работа → Командные Skills → Agentic OS → AI Factory → AI Native SDLC."><img src="frames/browser-0001-slide.png" alt="Слайд «Рост зрелости использования AI»" loading="lazy"><span class="badge">02:40</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=203s" target="_blank" rel="noopener">03:23</a><h4>Метрики производительности</h4></div><p>Почему не&nbsp;time to market, а&nbsp;story points, задачи и&nbsp;PR. Done total, cancel rate, scope drop, контрметрики.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0002-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=450s" data-cap="Слайд 5, 07:30. Метрики команды за Q1–Q2."><img src="frames/browser-0002-slide.png" alt="Слайд «Метрики команды за Q1–Q2»" loading="lazy"><span class="badge">07:30</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=501s" target="_blank" rel="noopener">08:21</a><h4>Ключевые факторы внедрения</h4></div><p>Доступ к&nbsp;моделям через шлюз Avito AI, обучение, обмен практиками, контекст через MCP.</p></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=705s" target="_blank" rel="noopener">11:45</a><h4>Токенмаксинг и&nbsp;базовые навыки</h4></div><p>Расход токенов как&nbsp;источник опыта. Plan mode, MCP, субагенты, auto mode, десятки терминалов.</p></div>
+    <div class="tl-item big"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=878s" target="_blank" rel="noopener">14:38</a><h4>Общий репозиторий команды</h4></div><p>team-context, пуш в&nbsp;master, git-хуки и&nbsp;симлинки.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0003-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=900s" data-cap="Слайд 8, 15:00. Общий репозиторий команды."><img src="frames/browser-0003-slide.png" alt="Слайд «Общий репозиторий команды»" loading="lazy"><span class="badge">15:00</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1001s" target="_blank" rel="noopener">16:41</a><h4>Что лежит в&nbsp;AGENTS.md</h4></div><p>Принципы Карпаты, правила PII, WRITING.md на&nbsp;упрощённом техническом русском.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0004-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1130s" data-cap="Слайд 9, 18:50. Правила агентской разработки."><img src="frames/browser-0004-slide.png" alt="Слайд «Правила агентской разработки»" loading="lazy"><span class="badge">18:50</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1215s" target="_blank" rel="noopener">20:15</a><h4>Автоматический запуск скиллов</h4></div><p>Cron, Mattermost, вебхуки на&nbsp;PR. Разбор алертов и&nbsp;AUTOPR без&nbsp;человека.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0005-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1300s" data-cap="Слайд 10, 21:40. От скиллов к автоматизациям."><img src="frames/browser-0005-slide.png" alt="Слайд «От скиллов к Автоматизациям»" loading="lazy"><span class="badge">21:40</span></div></div></div>
+    <div class="tl-item big"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1377s" target="_blank" rel="noopener">22:57</a><h4>LLM Wiki</h4></div><p>Ingest и&nbsp;compile источников, проверяемые утверждения, противоречия, доменный язык.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0006-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1600s" data-cap="Слайд 11, 26:40. LLM Wiki = Team Second Brain."><img src="frames/browser-0006-slide.png" alt="Слайд «LLM Wiki = Team Second Brain»" loading="lazy"><span class="badge">26:40</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1698s" target="_blank" rel="noopener">28:18</a><h4>Скиллы по&nbsp;этапам SDLC</h4></div><p>Discovery, разработка по&nbsp;платформам, код-ревью с&nbsp;детерминированными проверками, QA в&nbsp;симуляторах, канареечный деплой.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0009-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1990s" data-cap="Слайд 12, 33:10. Скиллы как зрелость харнесса."><img src="frames/browser-0009-slide.png" alt="Слайд «Скиллы как зрелость харнесса»" loading="lazy"><span class="badge">33:10</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2015s" target="_blank" rel="noopener">33:35</a><h4>Spec Driven Development и&nbsp;Agentic OS</h4></div><p>Superpowers, OpenSpec и&nbsp;SpecKit против своего упрощённого процесса. Четыре слоя Agentic OS.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0007-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2150s" data-cap="Слайд 14, 35:50. Agentic OS."><img src="frames/browser-0007-slide.png" alt="Слайд «Agentic OS»" loading="lazy"><span class="badge">35:50</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2143s" target="_blank" rel="noopener">35:43</a><h4>Итеративное улучшение</h4></div><p>Ретро после задач, обмен практиками, адаптация к&nbsp;новым моделям, аудит вики.</p></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2313s" target="_blank" rel="noopener">38:33</a><h4>Спим с&nbsp;пользой</h4></div><p>Dream разбирает логи сессий по&nbsp;cron, Reflect проверяет и&nbsp;группирует рекомендации.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0010-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2350s" data-cap="Слайд 16, 39:10. Спим с пользой."><img src="frames/browser-0010-slide.png" alt="Слайд «Спим с пользой»" loading="lazy"><span class="badge">39:10</span></div></div></div>
+    <div class="tl-item big"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2400s" target="_blank" rel="noopener">40:00</a><h4>AI Factory</h4></div><p>Оркестратор фаз с&nbsp;возвратами, человек на&nbsp;входе и&nbsp;на&nbsp;приёмке, 20–30% задач проходят.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0008-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2500s" data-cap="Слайд 18, 41:40. AI Team — Yet Another Оркестратор."><img src="frames/browser-0008-slide.png" alt="Слайд «AI Team — Yet Another Оркестратор»" loading="lazy"><span class="badge">41:40</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2620s" target="_blank" rel="noopener">43:40</a><h4>Дальнейшее развитие</h4></div><p>Company Second Brain, sandbox-поды, epic на&nbsp;входе, запрет интерактивных сессий.</p>
+      <div class="tl-thumbs"><div class="shot" data-full="frames/browser-0011-slide.png" data-href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2700s" data-cap="Слайд 21, 45:00. Дальнейшее развитие автономной ИИ-разработки."><img src="frames/browser-0011-slide.png" alt="Слайд «Дальнейшее развитие автономной ИИ-разработки»" loading="lazy"><span class="badge">45:00</span></div></div></div>
+    <div class="tl-item"><div class="tl-head"><a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2813s" target="_blank" rel="noopener">46:53</a><h4>Выводы</h4></div><p>Поэтапность, майндсет экспериментатора, простые метрики, контекст.</p></div>
+  </div>
+</section>
+
+<section id="quotes" class="wrap">
+  <div class="shead rv"><span class="num">❝</span><h2>Цитаты</h2></div>
+  <p class="lead rv">Дословно по&nbsp;автоматической расшифровке речи.</p>
+  <div class="quotes">
+    <div class="quote rv"><div class="q">«LLM-вики достаточно простая штука, но&nbsp;это, наверное, тот элемент, который забустил перформанс команды гораздо сильнее, чем все остальное вместе взятое»</div>
+      <div class="m">о&nbsp;втором мозге команды <a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=1405s" target="_blank" rel="noopener">23:25</a></div></div>
+    <div class="quote rv"><div class="q">«Начинать с&nbsp;чего-то очень простого и&nbsp;добавлять сложность по&nbsp;мере необходимости»</div>
+      <div class="m">об&nbsp;оркестраторе AI Factory <a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2498s" target="_blank" rel="noopener">41:38</a></div></div>
+    <div class="quote rv"><div class="q">«Ценность кода падает, гораздо важнее становится понимание того вообще, чего мы хотим получить»</div>
+      <div class="m">об&nbsp;агентском код-ревью <a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2744s" target="_blank" rel="noopener">45:44</a></div></div>
+    <div class="quote rv"><div class="q">«Ключевой фактор успеха&nbsp;— майндсет экспериментатора»</div>
+      <div class="m">из&nbsp;выводов <a class="tc" href="https://www.youtube.com/watch?v=mtIYavjakFM&t=2848s" target="_blank" rel="noopener">47:28</a></div></div>
+  </div>
+</section>
+
+<section id="apply" class="wrap">
+  <div class="shead rv"><span class="num">✅</span><h2>Как применить у&nbsp;себя</h2></div>
+  <p class="lead rv">Редакционная адаптация: шаги собраны из&nbsp;практик доклада, порядок повторяет кривую зрелости автора.</p>
+  <div class="checks">
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Зафиксируйте базовую линию.</b> До&nbsp;внедрения снимите story points, закрытые задачи и&nbsp;PR за&nbsp;спринт, плюс done total и&nbsp;cancel rate. Через квартал сравните: метрики должны расти согласованно, иначе команда меняет способ оценки, а&nbsp;не&nbsp;скорость.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Заведите репозиторий team-context.</b> Положите туда AGENTS.md, скиллы, скрипты и&nbsp;хуки и&nbsp;договоритесь запускать агента только из&nbsp;этой папки. Тогда новое правило один раз попадает в&nbsp;master и&nbsp;сразу работает у&nbsp;всех.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Разделите AGENTS.md на&nbsp;темы.</b> Инженерные принципы, правила работы с&nbsp;персональными данными и&nbsp;стиль текста держите в&nbsp;отдельных файлах. В&nbsp;каждом длинном файле, на&nbsp;который ссылается скилл, поставьте оглавление в&nbsp;первые строки.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Найдите первую автоматизацию.</b> Выберите повторяемую рутину вроде разбора алертов дежурным. Опишите её&nbsp;скиллом с&nbsp;доступом к&nbsp;телеметрии и&nbsp;ранбукам, затем запустите по&nbsp;cron. Проверьте, сколько алертов агент закрыл без&nbsp;эскалации.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Соберите LLM Wiki по&nbsp;одному стриму.</b> Загрузите документы, обсуждения и&nbsp;решения в&nbsp;md-файлы рядом с&nbsp;агентом. Попросите агента ставить ссылку на&nbsp;источник к&nbsp;каждому выводу и&nbsp;сообщать о&nbsp;противоречиях при&nbsp;добавлении новых документов.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Добавьте в&nbsp;ревью детерминированные проверки.</b> Сложность кода, мутационное тестирование и&nbsp;покрытие дают агенту объективный сигнал там, где LLM-ревью может ошибиться.</div></div>
+    <div class="check rv"><div class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div class="txt"><b>Начните оркестратор с&nbsp;md-файла.</b> Опишите фазы от&nbsp;очереди до&nbsp;приёмки и&nbsp;условия возврата на&nbsp;каждой. Сложность добавляйте, только когда упрётесь в&nbsp;конкретное ограничение, и&nbsp;считайте долю задач, прошедших цикл без&nbsp;вмешательства.</div></div>
+  </div>
+</section>
+
+<footer>
+  Визуальный конспект доклада <b>«Опыт внедрения агентской разработки в&nbsp;Avito»</b> · Алексей Кардаш · AI Native Conf 2026.<br>
+  Текст собран по&nbsp;расшифровке речи, слайды сняты с&nbsp;видео. <a href="https://www.youtube.com/watch?v=mtIYavjakFM" target="_blank" rel="noopener">Смотреть на&nbsp;YouTube ↗</a>
+</footer>
+
+<div id="lb">
+  <span class="close">×</span>
+  <img id="lbimg" src="" alt="">
+  <div class="lbcap" id="lbcap"></div>
+  <a class="lbbtn" id="lbbtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-9 9"/></svg>Смотреть момент в&nbsp;видео</a>
+</div>
+
+<script>
+(function(){
+  var prog=document.getElementById('progress');
+  function onScroll(){var h=document.documentElement;prog.style.width=((h.scrollTop)/(h.scrollHeight-h.clientHeight)*100)+'%';}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  var navlinks=[].slice.call(document.querySelectorAll('.nav-links a'));
+  var secs=navlinks.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id='#'+e.target.id;navlinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===id);});}});},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){if(s)spy.observe(s);});
+
+  var lb=document.getElementById('lb'),lbimg=document.getElementById('lbimg'),lbcap=document.getElementById('lbcap'),lbbtn=document.getElementById('lbbtn');
+  document.querySelectorAll('.shot[data-full]').forEach(function(s){
+    s.addEventListener('click',function(){
+      lbimg.src=s.getAttribute('data-full');
+      lbimg.alt=(s.querySelector('img')||{}).alt||'';
+      lbcap.textContent=s.getAttribute('data-cap')||'';
+      var href=s.getAttribute('data-href');
+      if(href){lbbtn.href=href;lbbtn.style.display='inline-flex';}else{lbbtn.style.display='none';}
+      lb.classList.add('on');
+    });
+  });
+  function close(){lb.classList.remove('on');lbimg.src='';}
+  lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('close'))close();});
+  lbbtn.addEventListener('click',function(e){e.stopPropagation();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+
+  document.querySelectorAll('.check').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('done');});});
+})();
+</script>
+</body>
+</html>
